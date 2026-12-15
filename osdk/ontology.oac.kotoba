@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-0127
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.beveragecropplantationops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-0127")
+  (:iri-base "https://itonami.cloud/ns/beverage-crop-plantation-ops#")
+
+  (class :beverage-crop-plantation-ops/PlantationBlock
+    (:extends [:kotoba/Resource])
+    (:implements [:beverage-crop-plantation-ops/DomainGovernedArtifact])
+    (:primary-key :beverage-crop-plantation-ops/blockId)
+    (:required [:beverage-crop-plantation-ops/blockId :beverage-crop-plantation-ops/cropType :beverage-crop-plantation-ops/areaHectares :beverage-crop-plantation-ops/soilGrade :beverage-crop-plantation-ops/lastSurveyedAt :beverage-crop-plantation-ops/isActive])
+    (:invariant "An advisory recommendation must never bypass the governor gate; every advise result is passed through the governor before any phase-gate or")
+    (:meaning "Pre-governance advisory layer that evaluates field operation proposals against plantation facts and registry constraints before forwarding t"))
+
+  (class :beverage-crop-plantation-ops/FieldOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:beverage-crop-plantation-ops/DomainGovernedArtifact])
+    (:primary-key :beverage-crop-plantation-ops/operationId)
+    (:required [:beverage-crop-plantation-ops/operationId :beverage-crop-plantation-ops/operationType :beverage-crop-plantation-ops/scheduledDate :beverage-crop-plantation-ops/completedDate :beverage-crop-plantation-ops/laborHours :beverage-crop-plantation-ops/costYen :beverage-crop-plantation-ops/governorApproved :beverage-crop-plantation-ops/blockId :beverage-crop-plantation-ops/decisionId :beverage-crop-plantation-ops/operatorId])
+    (:invariant "No field operation may be committed without a governor decision record; escalated operations require human-in-the-loop resume via checkpoint")
+    (:meaning "Governor-gated actor that enforces cost thresholds, closed-operation allowlists, and plantation registration rules, producing commit/escalat"))
+
+  (class :beverage-crop-plantation-ops/SupplyProcurement
+    (:extends [:kotoba/Resource])
+    (:implements [:beverage-crop-plantation-ops/DomainGovernedArtifact])
+    (:primary-key :beverage-crop-plantation-ops/procurementId)
+    (:required [:beverage-crop-plantation-ops/procurementId :beverage-crop-plantation-ops/itemDescription :beverage-crop-plantation-ops/quantityKg :beverage-crop-plantation-ops/unitCostYen :beverage-crop-plantation-ops/supplierName :beverage-crop-plantation-ops/deliveredAt :beverage-crop-plantation-ops/operationId])
+    (:invariant "Operations must traverse phases in strict order; skipping a phase or transitioning backwards without explicit re-governance is forbidden.")
+    (:meaning "Phase-gate mechanism that sequences operation lifecycle stages (advise -> govern -> phase-gate -> commit | escalate | hold) and enforces tra"))
+
+  (class :beverage-crop-plantation-ops/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:beverage-crop-plantation-ops/DomainGovernedArtifact])
+    (:primary-key :beverage-crop-plantation-ops/decisionId)
+    (:required [:beverage-crop-plantation-ops/decisionId :beverage-crop-plantation-ops/decisionOutcome :beverage-crop-plantation-ops/rationale :beverage-crop-plantation-ops/decidedAt :beverage-crop-plantation-ops/requiresHumanReview :beverage-crop-plantation-ops/auditLedgerHash])
+    (:invariant "Every new plantation block must pass registry validation before any field operation can be scheduled against it.")
+    (:meaning "Pure-function registry in beverageops.registry that validates plantation block registration, cost thresholds, and closed-operation allowlist"))
+
+  (class :beverage-crop-plantation-ops/PlantationOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:beverage-crop-plantation-ops/DomainGovernedArtifact])
+    (:primary-key :beverage-crop-plantation-ops/operatorId)
+    (:required [:beverage-crop-plantation-ops/operatorId :beverage-crop-plantation-ops/displayName :beverage-crop-plantation-ops/roleType :beverage-crop-plantation-ops/certifiedSince :beverage-crop-plantation-ops/activeStatus])
+    (:invariant "Ledger entries are append-only and hash-chained; any attempt to modify or delete a prior entry invalidates the entire ledger integrity.")
+    (:meaning "Immutable append-only ledger that records every governor decision, operation phase transition, and supply delivery with cryptographic hashin"))
+
+  (class :beverage-crop-plantation-ops/YieldMeasurement
+    (:extends [:kotoba/Resource])
+    (:implements [:beverage-crop-plantation-ops/DomainGovernedArtifact])
+    (:primary-key :beverage-crop-plantation-ops/measurementId)
+    (:required [:beverage-crop-plantation-ops/measurementId :beverage-crop-plantation-ops/yieldKgPerHectare :beverage-crop-plantation-ops/qualityGrade :beverage-crop-plantation-ops/measuredAt :beverage-crop-plantation-ops/rainfallMm :beverage-crop-plantation-ops/blockId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A recorded measurement of beverage-crop yield from a plantation block following harvest operations."))
+
+  (relation :beverage-crop-plantation-ops/blockHasOperations
+    (:from :beverage-crop-plantation-ops/PlantationBlock)
+    (:to :beverage-crop-plantation-ops/FieldOperation)
+    (:foreign-key :beverage-crop-plantation-ops/blockId))
+
+  (relation :beverage-crop-plantation-ops/operationRequiresSupply
+    (:from :beverage-crop-plantation-ops/FieldOperation)
+    (:to :beverage-crop-plantation-ops/SupplyProcurement)
+    (:foreign-key :beverage-crop-plantation-ops/operationId))
+
+  (relation :beverage-crop-plantation-ops/governorDecidedOnOperation
+    (:from :beverage-crop-plantation-ops/GovernorDecision)
+    (:to :beverage-crop-plantation-ops/FieldOperation)
+    (:foreign-key :beverage-crop-plantation-ops/decisionId))
+
+  (relation :beverage-crop-plantation-ops/operatorExecutedOperation
+    (:from :beverage-crop-plantation-ops/PlantationOperator)
+    (:to :beverage-crop-plantation-ops/FieldOperation)
+    (:foreign-key :beverage-crop-plantation-ops/operatorId))
+
+  (relation :beverage-crop-plantation-ops/blockProducedYield
+    (:from :beverage-crop-plantation-ops/PlantationBlock)
+    (:to :beverage-crop-plantation-ops/YieldMeasurement)
+    (:foreign-key :beverage-crop-plantation-ops/blockId))
+
+  (action :beverage-crop-plantation-ops/register-plantation-block
+    (:target :beverage-crop-plantation-ops/PlantationBlock)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new plantation block record with crop type, area, and soil grade for a beverage-crop growing operation."))
+
+  (action :beverage-crop-plantation-ops/schedule-field-operation
+    (:target :beverage-crop-plantation-ops/FieldOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Schedule a pruning, spraying, harvest, or irrigation operation on a plantation block and link it to the block."))
+
+  (action :beverage-crop-plantation-ops/approve-governor-decision
+    (:target :beverage-crop-plantation-ops/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a governor gate decision (commit, escalate, or hold) with rationale and audit ledger hash for an operation."))
+
+  (action :beverage-crop-plantation-ops/record-supply-delivery
+    (:target :beverage-crop-plantation-ops/SupplyProcurement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a supply procurement as delivered with timestamp, quantity, and cost details."))
+
+  (action :beverage-crop-plantation-ops/log-yield-measurement
+    (:target :beverage-crop-plantation-ops/YieldMeasurement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a post-harvest yield measurement including kilograms per hectare, quality grade, and rainfall data."))
+
+  (action :beverage-crop-plantation-ops/certify-plantation-operator
+    (:target :beverage-crop-plantation-ops/PlantationOperator)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register or renew certification for a human or robotic operator authorized to execute field operations."))
+
+)
