@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PlantationBlock } from './PlantationBlock.js';
+import type { Isic0127SchemeEntry } from './Isic0127SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace YieldMeasurement {
+export namespace Isic0127Receipt {
   export type PropertyKeys =
-    | 'blockId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'measuredAt'
-    | 'measurementId'
-    | 'qualityGrade'
-    | 'rainfallMm'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'yieldKgPerHectare';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly sourceBlock: $SingleLinkAccessor<PlantationBlock>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic0127SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BlockId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly blockId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,27 +70,39 @@ export namespace YieldMeasurement {
     /**
      *   property status: active
      *
-     *   display name: 'MeasuredAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly measuredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeasurementId'
+     *   display name: 'ReceiptId'
      */
-    readonly measurementId: $PropType['string'];
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'QualityGrade'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly qualityGrade: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RainfallMm'
+     *   display name: 'RootCid'
      */
-    readonly rainfallMm: $PropType['double'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,41 +118,41 @@ export namespace YieldMeasurement {
     /**
      *   property status: active
      *
-     *   display name: 'YieldKgPerHectare'
+     *   display name: 'VerifiedAt'
      */
-    readonly yieldKgPerHectare: $PropType['double'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<YieldMeasurement, YieldMeasurement.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic0127Receipt, Isic0127Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof YieldMeasurement.Props = keyof YieldMeasurement.Props,
-  > = $Osdk.Instance<YieldMeasurement, OPTIONS, K>;
+    K extends keyof Isic0127Receipt.Props = keyof Isic0127Receipt.Props,
+  > = $Osdk.Instance<Isic0127Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof YieldMeasurement.Props = keyof YieldMeasurement.Props,
+    K extends keyof Isic0127Receipt.Props = keyof Isic0127Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface YieldMeasurement extends $ObjectTypeDefinition {
+export interface Isic0127Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'YieldMeasurement';
-  primaryKeyApiName: 'measurementId';
+  apiName: 'Isic0127Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: YieldMeasurement.ObjectSet;
-    props: YieldMeasurement.Props;
-    linksType: YieldMeasurement.Links;
-    strictProps: YieldMeasurement.StrictProps;
-    requiredProps: 'measurementId';
-    apiName: 'YieldMeasurement';
-    description: 'A recorded measurement of beverage-crop yield from a plantation block following harvest operations.';
-    displayName: 'Yield Measurement';
+    objectSet: Isic0127Receipt.ObjectSet;
+    props: Isic0127Receipt.Props;
+    linksType: Isic0127Receipt.Links;
+    strictProps: Isic0127Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic0127Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-0127.';
+    displayName: 'ISIC-0127 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,24 @@ export interface YieldMeasurement extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceBlock: $ObjectMetadata.Link<PlantationBlock, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic0127SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'measurementId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BlockId'
+       *   display name: 'CanonicalTargetId'
        */
-      blockId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,27 +205,39 @@ export interface YieldMeasurement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MeasuredAt'
+       *   display name: 'OntologyVerificationState'
        */
-      measuredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeasurementId'
+       *   display name: 'ReceiptId'
        */
-      measurementId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QualityGrade'
+       *   display name: 'RepositoryAnchorId'
        */
-      qualityGrade: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RainfallMm'
+       *   display name: 'RootCid'
        */
-      rainfallMm: $PropertyDef<'double', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,25 +253,25 @@ export interface YieldMeasurement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'YieldKgPerHectare'
+       *   display name: 'VerifiedAt'
        */
-      yieldKgPerHectare: $PropertyDef<'double', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.YieldMeasurement';
+    rid: 'ri.Isic0127Receipt';
     status: 'ACTIVE';
-    titleProperty: 'measurementId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const YieldMeasurement = {
+export const Isic0127Receipt = {
   type: 'object',
-  apiName: 'YieldMeasurement',
+  apiName: 'Isic0127Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'measurementId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.YieldMeasurement',
+    rid: 'ri.Isic0127Receipt',
   },
-} satisfies YieldMeasurement & { internalDoNotUseMetadata: { rid: string } } as YieldMeasurement;
+} satisfies Isic0127Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic0127Receipt;
